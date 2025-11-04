@@ -81,11 +81,11 @@
 #define configUSE_PREEMPTION					1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION	1
 #define configMAX_PRIORITIES					5
-#define configUSE_IDLE_HOOK						1
+#define configUSE_IDLE_HOOK						0
 #define configUSE_TICK_HOOK						0
 #define configTICK_RATE_HZ						( 100 ) /* This is a simulated environment and therefore not real-time. */
 #define configMINIMAL_STACK_SIZE				( ( unsigned short ) 50 ) /* In this simulated case, the stack only has to hold one small structure as the real stack is part of the win32 thread. */
-#define configTOTAL_HEAP_SIZE					( ( size_t ) ( 20 * 1024 ) )
+#define configTOTAL_HEAP_SIZE					( ( size_t ) ( 40 * 1024 ) )
 #define configMAX_TASK_NAME_LEN					( 12 )
 #define configUSE_TRACE_FACILITY				0
 #define configUSE_16_BIT_TICKS					0
@@ -99,6 +99,7 @@
 #define configUSE_COUNTING_SEMAPHORES			1
 #define configUSE_ALTERNATIVE_API				0
 #define configUSE_QUEUE_SETS					1
+#define configSUPPORT_DYNAMIC_ALLOCATION        1
 
 /* Software timer related configuration options. */
 #define configUSE_TIMERS						0

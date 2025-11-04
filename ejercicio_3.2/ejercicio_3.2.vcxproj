@@ -53,7 +53,7 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{6B8BD1D4-9FD3-42F7-890A-87874CF64A35}</ProjectGuid>
+    <ProjectGuid>{968DA966-E581-475F-9652-3539042A47F0}</ProjectGuid>
     <RootNamespace>Holamundo</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>

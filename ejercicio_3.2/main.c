@@ -10,64 +10,102 @@
  /* FreeRTOS.org includes. */
 #include "FreeRTOS.h"
 #include "task.h"
+#include "queue.h"
 
 /* Demo includes. */
 #include "supporting_functions.h"
 
 /* Usado como contador de loop para implementar un delay bloqueante */
 
-unsigned long counter;
 
-/*-----------------------------------------------------------*/
-
-
-void vApplicationIdleHook(void) {
-
-	counter++;
-}
+QueueHandle_t xQueue;
 
 
-void vTaskFunction(void* pvParameters)
+void vSenderTask(void* pvParameters)
 {
-    const char* pcTaskName = (const char*)pvParameters;
-    const TickType_t xDelay = 500 / portTICK_PERIOD_MS;
-
-    volatile uint32_t ul;
-
-    /* Como la mayoria, esta tarea esta implementada con un loop infinito. */
-    for (;;)
+    int32_t lValueToSend;
+    BaseType_t xStatus;
+    lValueToSend = (int32_t)pvParameters;
+    /*Lazo infinito */
+    for (;; )
     {
-        /* Imprime el nombre de la tarea. */
-        vPrintString(pcTaskName);
-        vTaskDelay(xDelay);
-		printf("Idle counter: %uld", counter);
-
-
+        /* Envío del valor a la cola.*/
+        xStatus = xQueueSendToBack(xQueue, &lValueToSend, 0);
+        if (xStatus != pdPASS)
+        {
+            vPrintString("Could not send to the queue.\r\n");
+        }
     }
 }
 
-int main(void)
+void recieverTask(void* pvParameters) {
+    int32_t lReceivedValue;
+    BaseType_t xStatus;
+    /*Lazo infinito */
+    for (;; )
+    {
+        /* Intento de recepción de un valor de la cola. */
+        xStatus = xQueueReceive(xQueue, &lReceivedValue, pdMS_TO_TICKS(100));
+        //printf("%d", xStatus);
+       
+
+        if (xStatus == pdPASS)
+        {
+            /* Se ha recibido un valor. */
+            vPrintString("Received = ");
+            // Imprimir el valor recibido
+			printf("%d\r\n", lReceivedValue)
+          
+	;
+//printf( "%d\r\n", lReceivedValue);
+
+        }
+        else
+        {
+            vPrintString("Could not receive from the queue.\r\n");
+        }
+    }
+}
 
 
-{
-    static const char* task1Msg = "Tarea 1 ejercicio 2.1 ejecutando \r\n";
-    static const char* task2Msg = "Tarea 2 ejercicio 2.1 ejecutando \r\n";
+
+
+int main(void){
+
+        /* Create a queue capable of containing 10 unsigned long values. */
+
+
+        xQueue = xQueueCreate(10, sizeof( int32_t));
+
+
 
     /* Creación de la primera tarea. */
-    xTaskCreate(vTaskFunction,   /* Puntero a la función que implementa la tarea. */
+    xTaskCreate(vSenderTask,   /* Puntero a la función que implementa la tarea. */
         "Task 1",                /* Nombre de texto de la tarea, solo se usa en debugging. */
         1000,                    /* Profundidad de la pila. */
-        (void*)task1Msg,         /* Parámetro de tarea: mensaje para imprimir. */
+        100,         /* Parámetro de tarea: mensaje para imprimir. */
         1,                       /* Prioridad. */
         NULL);                   /* No usamos handle de tarea. */
 
-    /* Creación de la segunda tarea. */
-    xTaskCreate(vTaskFunction,   /* Misma función para ambas tareas. */
-        "Task 2",
-        1000,
-        (void*)task2Msg,         /* Mensaje diferente para la segunda tarea. */
-        2,
-        NULL);
+
+    /* Creación de la primera tarea. */
+    xTaskCreate(vSenderTask,   /* Puntero a la función que implementa la tarea. */
+        "Task 2",                /* Nombre de texto de la tarea, solo se usa en debugging. */
+        1000,                    /* Profundidad de la pila. */
+        200,         /* Parámetro de tarea: mensaje para imprimir. */
+        1,                       /* Prioridad. */
+        NULL);                   /* No usamos handle de tarea. */
+
+
+    /* Creación de la primera tarea. */
+    xTaskCreate(recieverTask,   /* Puntero a la función que implementa la tarea. */
+        "Reciever task",                /* Nombre de texto de la tarea, solo se usa en debugging. */
+        1000,                    /* Profundidad de la pila. */
+        NULL,         /* Parámetro de tarea: mensaje para imprimir. */
+        2,                       /* Prioridad. */
+        NULL);                   /* No usamos handle de tarea. */
+
+
 
     /* Arranque del scheduler. */
     vTaskStartScheduler();
